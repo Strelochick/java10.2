@@ -1,0 +1,467 @@
+<!-- Файл: reviewList.html (Отзывы клиентов) -->
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Отзывы | Пенитенциарная система</title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #06b6d4;
+            --primary-hover: #0891b2;
+            --secondary: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+            --shadow: rgba(0, 0, 0, 0.08);
+        }
+        
+        body {
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        
+        h1, h2, h3 {
+            color: var(--text);
+            margin-top: 0;
+            font-weight: 600;
+        }
+        
+        h1 {
+            font-size: 1.75rem;
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text);
+            border-bottom: 2px solid var(--border);
+        }
+        
+        h1 i {
+            color: var(--primary);
+        }
+        
+        nav {
+            background: var(--card-bg);
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 3px var(--shadow);
+        }
+        
+        nav a {
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+        
+        nav a:hover, nav a.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px var(--shadow);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
+        }
+        
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: var(--text);
+            font-size: 0.9rem;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-family: inherit;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.1);
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 24px;
+            gap: 12px;
+        }
+        
+        .page-info {
+            color: var(--text-light);
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        
+        .review-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px var(--shadow);
+            border-left: 4px solid var(--primary);
+        }
+        
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        
+        .review-author {
+            font-weight: 600;
+            color: var(--text);
+            font-size: 1rem;
+        }
+        
+        .review-service {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+        
+        .review-rating {
+            margin: 8px 0;
+        }
+        
+        .review-date {
+            color: var(--text-light);
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+        }
+        
+        .review-text {
+            line-height: 1.6;
+            margin-bottom: 12px;
+            color: var(--text);
+        }
+        
+        .review-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            margin-top: 12px;
+        }
+        
+        .fa-star {
+            color: #fbbf24;
+        }
+        
+        h2 {
+            font-size: 1.25rem;
+            margin-bottom: 16px;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        h2 i {
+            color: var(--primary);
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+                gap: 16px;
+            }
+            
+            nav {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .review-header {
+                flex-direction: column;
+            }
+        }
+    </style>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+<div class="container">
+    <h1><i class="fas fa-comment-alt"></i> Управление отзывами</h1>
+    
+    <nav>
+        <a href="/index"><i class="fas fa-home"></i> Главная</a>
+        <a href="/reviewList" class="active"><i class="fas fa-comment-alt"></i> Отзывы</a>
+        <a href="/userList"><i class="fas fa-user-shield"></i> Персонал</a>
+    </nav>
+    
+    <div class="card">
+        <h2><i class="fas fa-search"></i> Поиск отзывов</h2>
+        <form action="/reviewList" method="get">
+            <div class="form-row">
+                <div class="form-group">
+                    <input type="number" name="userId" placeholder="ID сотрудника" th:value="${userId}">
+                </div>
+                <div class="form-group">
+                    <select name="rating">
+                        <option value="">Все оценки</option>
+                        <option th:each="i : ${#numbers.sequence(1, 5)}" 
+                                th:value="${i}" 
+                                th:selected="${rating == i}"
+                                th:text="${i} + ' звезд'"></option>
+                    </select>
+                </div>
+                <button type="submit" class="btn">
+                    <i class="fas fa-search"></i> Найти
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div th:if="${reviewToEdit != null}" class="card">
+        <h2><i class="fas fa-edit"></i> Редактирование отзыва</h2>
+        <form th:action="@{/reviewList/update/{id}(id=${reviewToEdit.reviewId})}" method="post">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Сотрудник</label>
+                    <select name="userId" required>
+                        <option th:each="user : ${users}" 
+                                th:value="${user.userId}" 
+                                th:selected="${user.userId == reviewToEdit.user.userId}"
+                                th:text="${user.surname} + ' ' + ${user.name}"></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Услуга</label>
+                    <select name="servicesId" required>
+                        <option th:each="service : ${services}" 
+                                th:value="${service.servicesId}" 
+                                th:selected="${service.servicesId == reviewToEdit.service.servicesId}"
+                                th:text="${service.name}"></option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Оценка (1-5)</label>
+                    <select name="rating" required>
+                        <option th:each="i : ${#numbers.sequence(1, 5)}" 
+                                th:value="${i}" 
+                                th:selected="${i == reviewToEdit.rating}"
+                                th:text="${i} + ' звезд'"></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Дата</label>
+                    <input type="datetime-local" name="reviewDate" 
+                           th:value="${#temporals.format(reviewToEdit.reviewDate, 'yyyy-MM-ddTHH:mm')}" required>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Комментарий</label>
+                <textarea name="comment" rows="3" required th:text="${reviewToEdit.comment}"></textarea>
+            </div>
+            
+            <button type="submit" class="btn">
+                <i class="fas fa-save"></i> Сохранить изменения
+            </button>
+            <a th:href="@{/reviewList}" class="btn btn-danger">
+                <i class="fas fa-times"></i> Отмена
+            </a>
+        </form>
+    </div>
+    
+   <div class="card">
+        <h2><i class="fas fa-star"></i> Добавить отзыв</h2>
+        <form th:action="@{/reviewList/add}" method="post">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Сотрудник</label>
+                    <select name="userId" required>
+                        <option value="">Выберите сотрудника</option>
+                        <option th:each="user : ${users}" 
+                                th:value="${user.userId}" 
+                                th:text="${user.surname} + ' ' + ${user.name}"></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Услуга</label>
+                    <select name="servicesId" required>
+                        <option value="">Выберите услугу</option>
+                        <option th:each="service : ${services}" 
+                                th:value="${service.servicesId}" 
+                                th:text="${service.name}"></option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Оценка (1-5)</label>
+                    <select name="rating" required>
+                        <option value="">Выберите оценку</option>
+                        <option th:each="i : ${#numbers.sequence(1, 5)}" 
+                                th:value="${i}" 
+                                th:text="${i} + ' звезд'"></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Дата</label>
+                    <input type="datetime-local" name="reviewDate">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Комментарий</label>
+                <textarea name="comment" rows="3" placeholder="Текст отзыва" required></textarea>
+            </div>
+            
+            <button type="submit" class="btn">
+                <i class="fas fa-save"></i> Опубликовать
+            </button>
+        </form>
+    </div>
+    
+    <div class="card">
+        <h2><i class="fas fa-list"></i> Список отзывов</h2>
+        <div class="reviews">
+            <div class="review-item" th:each="review : ${reviews}">
+                <div class="review-header">
+                    <div>
+                        <div class="review-author" th:text="${review.user.surname} + ' ' + ${review.user.name}"></div>
+                        <div class="review-service" th:text="'Услуга: ' + ${review.service.name}"></div>
+                    </div>
+                    <div class="review-rating">
+                        <span th:each="i : ${#numbers.sequence(1, 5)}">
+                            <i th:class="${i <= review.rating} ? 'fas fa-star' : 'far fa-star'" 
+                               style="color: #FFC107;"></i>
+                        </span>
+                    </div>
+                </div>
+                <div class="review-date" th:text="${#temporals.format(review.reviewDate, 'dd.MM.yyyy')}"></div>
+                <div class="review-text" th:text="${review.comment}"></div>
+                <div class="review-actions">
+                    <a th:href="@{/reviewList/edit/{id}(id=${review.reviewId})}" 
+                       class="btn btn-sm"
+                       title="Редактировать">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <a th:href="@{/reviewList/delete/{id}(id=${review.reviewId})}" 
+                       class="btn btn-sm btn-danger"
+                       title="Удалить"
+                       onclick="return confirm('Удалить отзыв?')">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="pagination">
+            <a th:if="${currentPage > 0}" 
+               th:href="@{/reviewList(page=${currentPage - 1}, userId=${userId}, rating=${rating})}"
+               class="btn btn-sm">
+                <i class="fas fa-chevron-left"></i> Назад
+            </a>
+            <span class="page-info" th:text="'Страница ' + (${currentPage} + 1) + ' из ' + ${totalPages}"></span>
+            <a th:if="${currentPage < totalPages - 1}" 
+               th:href="@{/reviewList(page=${currentPage + 1}, userId=${userId}, rating=${rating})}"
+               class="btn btn-sm">
+                Вперед <i class="fas fa-chevron-right"></i>
+            </a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,515 @@
+<!-- Файл: appointments.html (Мои заказы) -->
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мои назначения - Пенитенциарная система</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #06b6d4;
+            --primary-hover: #0891b2;
+            --secondary: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+            --shadow: rgba(0, 0, 0, 0.08);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        header {
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 24px;
+            box-shadow: 0 1px 3px var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+        
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        
+        .logo i {
+            color: var(--primary);
+        }
+        
+        .navbar {
+            display: flex;
+            gap: 8px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .navbar a {
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        
+        .navbar a:hover, .navbar a.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text);
+            font-weight: 500;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        
+        .page-header {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px var(--shadow);
+            text-align: center;
+        }
+        
+        .page-header h1 {
+            font-size: 1.75rem;
+            margin-bottom: 8px;
+            color: var(--text);
+            font-weight: 600;
+        }
+        
+        .page-header p {
+            color: var(--text-light);
+            font-size: 1rem;
+        }
+        
+        .orders-section {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+        
+        .orders-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        
+        .orders-header h2 {
+            font-size: 1.25rem;
+            color: var(--text);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .orders-header h2 i {
+            color: var(--primary);
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+        
+        .order-card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 16px;
+            transition: all 0.2s;
+        }
+        
+        .order-card:hover {
+            border-color: var(--primary);
+        }
+        
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        
+        .order-main-info {
+            flex: 1;
+        }
+        
+        .order-product-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+        
+        .order-date-time {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+        
+        .order-status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .status-new {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .status-processing {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status-completed {
+            background: #d1fae5;
+            color: var(--success);
+        }
+        
+        .status-cancelled {
+            background: #fee2e2;
+            color: var(--danger);
+        }
+        
+        .order-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+            padding: 16px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+        
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        
+        .detail-label {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .detail-label i {
+            color: var(--primary);
+            width: 16px;
+        }
+        
+        .detail-value {
+            font-weight: 500;
+            color: var(--text);
+            font-size: 0.95rem;
+        }
+        
+        .order-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .no-orders {
+            text-align: center;
+            color: var(--text-light);
+            padding: 60px 20px;
+        }
+        
+        .no-orders i {
+            font-size: 3rem;
+            color: var(--border);
+            margin-bottom: 16px;
+        }
+        
+        .no-orders h3 {
+            font-size: 1.25rem;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+        
+        .no-orders p {
+            margin-bottom: 20px;
+        }
+        
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid;
+        }
+        
+        .alert-success {
+            background: #d1fae5;
+            color: var(--success);
+            border-left-color: var(--success);
+        }
+        
+        .alert-error {
+            background: #fee2e2;
+            color: var(--danger);
+            border-left-color: var(--danger);
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-wrap: wrap;
+            }
+            
+            .navbar {
+                order: 3;
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .orders-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .order-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .order-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .order-actions {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <a href="/user/dashboard" class="logo">
+                <i class='fas fa-shield-alt'></i>
+                Пенитенциарная система
+            </a>
+            
+            <ul class="navbar">
+                <li><a href="/user/dashboard">Главная</a></li>
+                <li><a href="/user/appointments" class="active">Мои назначения</a></li>
+                <li><a href="/user/book-appointment">Создать назначение</a></li>
+            </ul>
+            
+            <div class="user-info">
+                <i class="fas fa-user-circle"></i>
+                <span th:text="${user.name + ' ' + user.surname}">Имя Фамилия</span>
+            </div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <!-- Уведомления -->
+        <div th:if="${param.cancelled}" class="alert alert-success">
+            <i class="fas fa-check-circle"></i> Назначение успешно отменено!
+        </div>
+        
+        <div th:if="${param.error}" class="alert alert-error">
+            <i class="fas fa-exclamation-circle"></i> Произошла ошибка при отмене назначения.
+        </div>
+        
+        <!-- Заголовок страницы -->
+        <div class="page-header">
+            <h1><i class="fas fa-clipboard-list"></i> Мои назначения</h1>
+            <p>Управляйте своими назначениями на услуги</p>
+        </div>
+        
+        <!-- Секция назначений -->
+        <div class="orders-section">
+            <div class="orders-header">
+                <h2><i class="fas fa-list"></i> Все назначения</h2>
+                <a href="/user/book-appointment" class="btn">
+                    <i class="fas fa-plus"></i> Новое назначение
+                </a>
+            </div>
+            
+            <!-- Список назначений -->
+            <div th:if="${#lists.isEmpty(appointments)}" class="no-orders">
+                <i class="fas fa-clipboard-list"></i>
+                <h3>У вас пока нет назначений</h3>
+                <p>Создайте назначение на услугу для начала работы</p>
+                <a href="/user/book-appointment" class="btn">
+                    <i class="fas fa-plus"></i> Создать назначение
+                </a>
+            </div>
+            
+            <div th:each="appointment : ${appointments}" class="order-card">
+                <div class="order-header">
+                    <div class="order-main-info">
+                        <div class="order-product-name" th:text="${appointment.serviceName ?: 'Услуга не указана'}">
+                            Медицинское обслуживание
+                        </div>
+                        <div class="order-date-time" th:text="${#temporals.format(appointment.orderDate, 'dd.MM.yyyy в HH:mm')}">
+                            01.01.2024 в 10:00
+                        </div>
+                    </div>
+                    <div>
+                        <span class="order-status status-new" 
+                              th:classappend="${appointment.statusOrderId == 1} ? 'status-new' : 
+                                            (appointment.statusOrderId == 2) ? 'status-processing' : 
+                                            (appointment.statusOrderId == 3) ? 'status-completed' : 'status-cancelled'"
+                              th:text="${appointment.statusName ?: 'Новый'}">
+                            Новый
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="order-details">
+                    <div class="detail-item">
+                        <div class="detail-label">
+                            <i class="fas fa-calendar-alt"></i> Дата и время
+                        </div>
+                        <div class="detail-value" th:text="${#temporals.format(appointment.orderDate, 'dd MMMM yyyy, HH:mm')}">
+                            01 января 2024, 10:00
+                        </div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">
+                            <i class="fas fa-tasks"></i> Услуга
+                        </div>
+                        <div class="detail-value" th:text="${appointment.serviceName ?: 'Услуга не указана'}">
+                            Медицинское обслуживание
+                        </div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">
+                            <i class="fas fa-hashtag"></i> Количество
+                        </div>
+                        <div class="detail-value" th:text="${appointment.quantity}">1</div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">
+                            <i class="fas fa-info-circle"></i> Номер назначения
+                        </div>
+                        <div class="detail-value" th:text="'#' + ${appointment.appointmentId}">#123</div>
+                    </div>
+                </div>
+                
+                <div class="order-actions">
+                    <a th:if="${appointment.statusOrderId == 1}" 
+                       th:href="@{/user/cancel-appointment/{id}(id=${appointment.appointmentId})}"
+                       class="btn btn-danger btn-sm"
+                       onclick="return confirm('Вы уверены, что хотите отменить это назначение?')">
+                        <i class="fas fa-times"></i> Отменить назначение
+                    </a>
+                    
+                    <span th:if="${appointment.statusOrderId == 2}" class="btn btn-sm" 
+                          style="background: #fef3c7; color: #92400e; cursor: default;">
+                        <i class="fas fa-cog"></i> В обработке
+                    </span>
+                    
+                    <span th:if="${appointment.statusOrderId == 3}" class="btn btn-sm" 
+                          style="background: #d1fae5; color: var(--success); cursor: default;">
+                        <i class="fas fa-check"></i> Выполнен
+                    </span>
+                    
+                    <span th:if="${appointment.statusOrderId == 4}" class="btn btn-sm" 
+                          style="background: #fee2e2; color: var(--danger); cursor: default;">
+                        <i class="fas fa-times"></i> Отменен
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

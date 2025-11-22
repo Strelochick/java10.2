@@ -1,0 +1,343 @@
+<!-- Файл: index.html (Главная страница) -->
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Пенитенциарная система | Управление учреждениями</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --secondary: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+            --shadow: rgba(0, 0, 0, 0.08);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        header {
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 24px;
+            box-shadow: 0 1px 3px var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+        
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        
+        .logo i {
+            color: var(--primary);
+        }
+        
+        .navbar {
+            display: flex;
+            gap: 8px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .navbar a {
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        
+        .navbar a:hover {
+            background: var(--bg);
+            color: var(--primary);
+        }
+        
+        .user-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        
+        .btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        
+        .user-info {
+            color: var(--text);
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary) 0%, #8b5cf6 100%);
+            color: white;
+            padding: 60px 40px;
+            margin-bottom: 32px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px var(--shadow);
+            text-align: center;
+        }
+        
+        .hero-section h1 {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+        
+        .hero-section p {
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto;
+            opacity: 0.95;
+        }
+        
+        .control-panel {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+        
+        .control-panel h2 {
+            font-size: 1.5rem;
+            margin-bottom: 24px;
+            color: var(--text);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .control-panel h2 i {
+            color: var(--primary);
+        }
+        
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+        
+        .nav-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.2s;
+            text-decoration: none;
+            color: var(--text);
+        }
+        
+        .nav-item:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+        
+        .nav-item i {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 12px;
+            display: block;
+        }
+        
+        .nav-item span {
+            font-weight: 500;
+            font-size: 0.95rem;
+            display: block;
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-wrap: wrap;
+            }
+            
+            .navbar {
+                order: 3;
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .hero-section {
+                padding: 40px 20px;
+            }
+            
+            .hero-section h1 {
+                font-size: 1.75rem;
+            }
+            
+            .nav-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .user-actions {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <a href="/" class="logo">
+                <i class="fas fa-shield-alt"></i>Пенитенциарная система
+            </a>
+            <ul class="navbar">
+                <li><a href="#monitoring">Мониторинг</a></li>
+                <li><a href="#facilities">Учреждения</a></li>
+                <li><a href="#reports">Отчеты</a></li>
+            </ul>
+            <div class="user-actions">
+                <a href="/user/dashboard" class="btn">
+                    <i class="fas fa-user-circle"></i> Личный кабинет
+                </a>
+                
+                <div sec:authorize="hasAuthority('ROLE_ADMIN')">
+                    <a href="/admin/dashboard" class="btn">
+                        <i class="fas fa-cog"></i> Админ
+                    </a>
+                </div>
+                
+                <span sec:authorize="isAuthenticated()" class="user-info">
+                    <i class="fas fa-user"></i> 
+                    <span sec:authentication="name"></span>
+                </span>
+                
+                <a sec:authorize="!isAuthenticated()" href="/login" class="btn">
+                    <i class="fas fa-sign-in-alt"></i> Вход
+                </a>
+                
+                <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-sign-out-alt"></i> Выход
+                    </button>
+                </form>
+            </div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="hero-section">
+            <h1>Система управления пенитенциарными учреждениями</h1>
+            <p>Централизованная платформа для учета и контроля деятельности исправительных учреждений</p>
+        </div>
+        
+        <div class="control-panel">
+            <h2><i class="fas fa-th-large"></i> Основные модули системы</h2>
+            <div class="nav-grid">
+                <a href="/userList" class="nav-item">
+                    <i class="fas fa-user-shield"></i>
+                    <span>Персонал</span>
+                </a>
+                <a href="/appointmentList" class="nav-item">
+                    <i class="fas fa-clipboard-list"></i>
+                    <span>Назначения</span>
+                </a>
+                <a href="/serviceList" class="nav-item">
+                    <i class="fas fa-tasks"></i>
+                    <span>Услуги</span>
+                </a>
+                <a href="/categoryList" class="nav-item">
+                    <i class="fas fa-tags"></i>
+                    <span>Категории</span>
+                </a>
+                <a href="/roleList" class="nav-item">
+                    <i class="fas fa-user-tag"></i>
+                    <span>Роли</span>
+                </a>
+                <a href="/paymentList" class="nav-item">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>Платежи</span>
+                </a>
+                <a href="/paymentMethodList" class="nav-item">
+                    <i class="fas fa-credit-card"></i>
+                    <span>Методы оплаты</span>
+                </a>
+                <a href="/statusOrderList" class="nav-item">
+                    <i class="fas fa-clipboard-check"></i>
+                    <span>Статусы</span>
+                </a>
+                <a href="/reviewList" class="nav-item">
+                    <i class="fas fa-comment-alt"></i>
+                    <span>Отзывы</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

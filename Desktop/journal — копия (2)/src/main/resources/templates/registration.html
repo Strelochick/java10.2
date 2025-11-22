@@ -1,0 +1,274 @@
+<!-- Файл: registration.html (Регистрация) -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация | Пенитенциарная система</title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --steel-color: #4A5568;
+            --concrete-color: #718096;
+            --barbed-wire: #E53E3E;
+            --prison-orange: #DD6B20;
+            --cell-gray: #2D3748;
+            --uniform-blue: #2B6CB0;
+            --security-red: #C53030;
+            --document-beige: #F7FAFC;
+            --warning-yellow: #D69E2E;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--cell-gray) 0%, var(--steel-color) 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+        }
+        
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                repeating-linear-gradient(90deg, transparent, transparent 98px, rgba(255,255,255,0.03) 100px),
+                repeating-linear-gradient(0deg, transparent, transparent 98px, rgba(255,255,255,0.03) 100px);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .registration-container {
+            background: var(--document-beige);
+            border: 4px solid var(--steel-color);
+            border-radius: 2px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .registration-container::before {
+            content: "РЕГИСТРАЦИЯ ПЕРСОНАЛА";
+            position: absolute;
+            top: -15px;
+            left: 20px;
+            background: var(--security-red);
+            color: white;
+            padding: 5px 15px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-family: 'Oswald', sans-serif;
+        }
+        
+        .registration-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .registration-header i {
+            font-size: 3rem;
+            color: var(--security-red);
+            margin-bottom: 15px;
+        }
+        
+        .registration-header h1 {
+            color: var(--cell-gray);
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-family: 'Oswald', sans-serif;
+        }
+        
+        .registration-header p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--cell-gray);
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--steel-color);
+            border-radius: 2px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            background: white;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--prison-orange);
+            box-shadow: 0 0 0 3px rgba(221, 107, 32, 0.1);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--prison-orange);
+            color: white;
+            border: 2px solid var(--warning-yellow);
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-family: 'Oswald', sans-serif;
+        }
+        
+        .btn:hover {
+            background: var(--security-red);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .alert {
+            padding: 12px;
+            border-radius: 2px;
+            margin-bottom: 20px;
+            font-weight: 500;
+            text-align: center;
+            border: 2px solid;
+        }
+        
+        .alert-error {
+            background: #FDEDEC;
+            color: var(--security-red);
+            border-color: var(--security-red);
+        }
+        
+        .alert-success {
+            background: #D5F4E6;
+            color: #27AE60;
+            border-color: #27AE60;
+        }
+        
+        .registration-links {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .registration-links a {
+            color: var(--prison-orange);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .registration-links a:hover {
+            text-decoration: underline;
+            color: var(--security-red);
+        }
+        
+        .registration-links p {
+            margin-bottom: 10px;
+            color: #666;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="registration-container">
+        <div class="registration-header">
+            <i class="fas fa-user-shield"></i>
+            <h1>Пенитенциарная система</h1>
+            <p>Регистрация нового сотрудника</p>
+        </div>
+        
+        <div th:if="${message}" class="alert alert-error" th:text="${message}"></div>
+        
+        <form th:action="@{/registration}" method="post">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Имя:</label>
+                    <input type="text" name="name" class="form-control" placeholder="Введите имя" required>
+                </div>
+                <div class="form-group">
+                    <label>Фамилия:</label>
+                    <input type="text" name="surname" class="form-control" placeholder="Введите фамилию" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Email:</label>
+                <input type="email" name="email" class="form-control" placeholder="Введите email" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Пароль:</label>
+                <input type="password" name="password" class="form-control" placeholder="Введите пароль" required minlength="8">
+            </div>
+            
+            <div class="form-group">
+                <label>Телефон:</label>
+                <input type="tel" name="phone" class="form-control" placeholder="Введите телефон">
+            </div>
+            
+            <div class="form-group">
+                <label>Роль:</label>
+                <select name="roleId" class="form-control" required>
+                    <option value="">Выберите роль</option>
+                    <option th:each="role : ${roles}" 
+                            th:value="${role.roleId}"   
+                            th:text="${role.roleName}">
+                    </option>
+                </select>
+            </div>
+            
+            <button type="submit" class="btn">
+                <i class="fas fa-user-plus"></i> Зарегистрироваться
+            </button>
+        </form>
+        
+        <div class="registration-links">
+            <p>Уже есть аккаунт? <a href="/login">Войти</a></p>
+            <p><a href="/">← Вернуться на главную</a></p>
+        </div>
+    </div>
+</body>
+</html>

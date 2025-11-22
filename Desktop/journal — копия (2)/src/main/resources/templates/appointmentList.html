@@ -1,0 +1,563 @@
+<!-- Файл: appointmentList.html (Заказы) -->
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Назначения | Пенитенциарная система</title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #06b6d4;
+            --primary-hover: #0891b2;
+            --secondary: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+            --shadow: rgba(0, 0, 0, 0.08);
+        }
+        
+        body {
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        
+        h1, h2, h3 {
+            color: var(--text);
+            margin-top: 0;
+            font-weight: 600;
+        }
+        
+        h1 {
+            font-size: 1.75rem;
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text);
+            border-bottom: 2px solid var(--border);
+        }
+        
+        h1 i {
+            color: var(--primary);
+        }
+        
+        nav {
+            background: var(--card-bg);
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 3px var(--shadow);
+        }
+        
+        nav a {
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+        
+        nav a:hover, nav a.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px var(--shadow);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
+        }
+        
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: var(--card-bg);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px var(--shadow);
+        }
+        
+        th {
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 14px 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid var(--border);
+        }
+        
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        tr:last-child td {
+            border-bottom: none;
+        }
+        
+        tr:hover {
+            background-color: var(--bg);
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: var(--text);
+            font-size: 0.9rem;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-family: inherit;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.1);
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 24px;
+            gap: 12px;
+        }
+        
+        .page-info {
+            color: var(--text-light);
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 6px;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .badge-success {
+            background: #d1fae5;
+            color: var(--success);
+        }
+        
+        .badge-warning {
+            background: #fef3c7;
+            color: #f59e0b;
+        }
+        
+        .badge-danger {
+            background: #fee2e2;
+            color: var(--danger);
+        }
+        
+        .alert {
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border-left: 4px solid;
+        }
+        
+        .alert-success {
+            background: #d1fae5;
+            color: var(--success);
+            border-left-color: var(--success);
+        }
+        
+        .edit-form {
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+                gap: 16px;
+            }
+            
+            .actions {
+                flex-direction: column;
+                gap: 6px;
+            }
+            
+            nav {
+                flex-direction: column;
+                gap: 8px;
+            }
+        }
+    </style>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-clipboard-list"></i> Управление назначениями</h1>
+        
+        <nav>
+            <a href="/index"><i class="fas fa-home"></i> Главная</a>
+            <a href="/appointmentList" class="active"><i class="fas fa-clipboard-list"></i> Назначения</a>
+            <a href="/userList"><i class="fas fa-user-shield"></i> Персонал</a>
+        </nav>
+        
+        <div th:if="${param.success}" class="alert alert-success" th:text="${param.success}"></div>
+        
+        <div class="card">
+            <h2><i class="fas fa-search"></i> Поиск назначений</h2>
+            <form th:action="@{/appointmentList}" method="get">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Сотрудник</label>
+                        <select name="userId">
+                            <option value="">Все сотрудники</option>
+                            <option th:each="user : ${users}" 
+                                    th:value="${user.userId}"
+                                    th:selected="${param.userId != null && param.userId == user.userId.toString()}"
+                                    th:text="${user.surname} + ' ' + ${user.name} + ' ' + ${user.lastname}">
+                            </option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Услуга</label>
+                        <select name="servicesId">
+                            <option value="">Все услуги</option>
+                            <option th:each="service : ${services}" 
+                                    th:value="${service.servicesId}"
+                                    th:selected="${param.servicesId != null && param.servicesId == service.servicesId.toString()}"
+                                    th:text="${service.name}">
+                            </option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Статус</label>
+                        <select name="statusOrderId">
+                            <option value="">Все статусы</option>
+                            <option value="1" th:selected="${param.statusOrderId == '1'}">Новый</option>
+                            <option value="2" th:selected="${param.statusOrderId == '2'}">В обработке</option>
+                            <option value="3" th:selected="${param.statusOrderId == '3'}">Выполнен</option>
+                            <option value="4" th:selected="${param.statusOrderId == '4'}">Отменен</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Дата от</label>
+                        <input type="datetime-local" name="startDate" th:value="${param.startDate}">
+                    </div>
+                    <div class="form-group">
+                        <label>Дата до</label>
+                        <input type="datetime-local" name="endDate" th:value="${param.endDate}">
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn">
+                    <i class="fas fa-search"></i> Найти
+                </button>
+                <a th:href="@{/appointmentList}" class="btn btn-danger">
+                    <i class="fas fa-times"></i> Сбросить
+                </a>
+            </form>
+        </div>
+        
+        <div th:if="${appointmentToEdit != null}" class="edit-form">
+            <h2><i class="fas fa-edit"></i> Редактирование назначения</h2>
+            <form th:action="@{/appointmentList/update}" method="post">
+                <input type="hidden" name="appointmentId" th:value="${appointmentToEdit.appointmentId}">
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Сотрудник</label>
+                        <select name="userId" required>
+                            <option value="">Выберите сотрудника</option>
+                            <option th:each="user : ${users}" 
+                                    th:value="${user.userId}"
+                                    th:selected="${user.userId == appointmentToEdit.userId}"
+                                    th:text="${user.surname} + ' ' + ${user.name} + ' ' + ${user.lastname}">
+                            </option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Услуга</label>
+                        <select name="servicesId" required>
+                            <option value="">Выберите услугу</option>
+                            <option th:each="service : ${services}" 
+                                    th:value="${service.servicesId}"
+                                    th:selected="${service.servicesId == appointmentToEdit.servicesId}"
+                                    th:text="${service.name}">
+                            </option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Дата и время</label>
+                        <input type="datetime-local" name="orderDate" 
+                               th:value="${#temporals.format(appointmentToEdit.orderDate, 'yyyy-MM-dd') + 'T' + #temporals.format(appointmentToEdit.orderDate, 'HH:mm')}" 
+                               required>
+                    </div>
+                    <div class="form-group">
+                        <label>Количество</label>
+                        <input type="number" name="quantity" min="0.1" max="1000" step="0.1"
+                               th:value="${appointmentToEdit.quantity}" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Статус</label>
+                    <select name="statusOrderId" required>
+                        <option value="1" th:selected="${appointmentToEdit.statusOrderId == 1}">Новый</option>
+                        <option value="2" th:selected="${appointmentToEdit.statusOrderId == 2}">В обработке</option>
+                        <option value="3" th:selected="${appointmentToEdit.statusOrderId == 3}">Выполнен</option>
+                        <option value="4" th:selected="${appointmentToEdit.statusOrderId == 4}">Отменен</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <button type="submit" class="btn">
+                        <i class="fas fa-save"></i> Сохранить изменения
+                    </button>
+                    <a th:href="@{/appointmentList}" class="btn btn-danger">
+                        <i class="fas fa-times"></i> Отмена
+                    </a>
+                </div>
+            </form>
+        </div>
+        
+        <div class="card">
+            <h2><i class="fas fa-plus-circle"></i> Новое назначение</h2>
+            <form th:action="@{/appointmentList/add}" method="post">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Сотрудник</label>
+                        <select name="userId" required>
+                            <option value="">Выберите сотрудника</option>
+                            <option th:each="user : ${users}" 
+                                    th:value="${user.userId}"
+                                    th:text="${user.surname} + ' ' + ${user.name} + ' ' + ${user.lastname}">
+                            </option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Услуга</label>
+                        <select name="servicesId" required>
+                            <option value="">Выберите услугу</option>
+                            <option th:each="service : ${services}" 
+                                    th:value="${service.servicesId}"
+                                    th:text="${service.name}">
+                            </option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Дата и время</label>
+                        <input type="datetime-local" name="orderDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Количество</label>
+                        <input type="number" name="quantity" min="0.1" max="1000" step="0.1" value="1" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Статус</label>
+                    <select name="statusOrderId" required>
+                        <option value="1">Новый</option>
+                        <option value="2">В обработке</option>
+                        <option value="3">Выполнен</option>
+                        <option value="4">Отменен</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn">
+                    <i class="fas fa-save"></i> Сохранить
+                </button>
+            </form>
+        </div>
+        
+        <div class="card">
+            <h2><i class="fas fa-list"></i> Список назначений</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Сотрудник</th>
+                        <th>Услуга</th>
+                        <th>Дата и время</th>
+                        <th>Количество</th>
+                        <th>Статус</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="appointment : ${appointments}">
+                        <td th:text="${appointment.appointmentId}"></td>
+                        <td>
+                            <span th:if="${users != null}">
+                                <span th:each="user : ${users}" 
+                                      th:if="${user.userId == appointment.userId}"
+                                      th:text="${user.surname} + ' ' + ${user.name} + ' ' + ${user.lastname}">
+                                </span>
+                            </span>
+                            <span th:unless="${users != null}">Неизвестный сотрудник</span>
+                        </td>
+                        <td>
+                            <span th:if="${services != null}">
+                                <span th:each="service : ${services}" 
+                                      th:if="${service.servicesId == appointment.servicesId}"
+                                      th:text="${service.name}">
+                                </span>
+                            </span>
+                            <span th:unless="${services != null}">Неизвестная услуга</span>
+                        </td>
+                        <td th:text="${#temporals.format(appointment.orderDate, 'dd.MM.yyyy HH:mm')}"></td>
+                        <td th:text="${appointment.quantity}"></td>
+                        <td>
+                            <span th:switch="${appointment.statusOrderId}">
+                                <span th:case="1" class="badge badge-warning">Новый</span>
+                                <span th:case="2" class="badge badge-warning">В обработке</span>
+                                <span th:case="3" class="badge badge-success">Выполнен</span>
+                                <span th:case="4" class="badge badge-danger">Отменен</span>
+                            </span>
+                        </td>
+                        <td class="actions">
+                            <a th:href="@{/appointmentList/edit/{id}(id=${appointment.appointmentId})}" 
+                               class="btn btn-sm"
+                               title="Редактировать">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <form th:action="@{/appointmentList/delete/{id}(id=${appointment.appointmentId})}" 
+                                  method="post"
+                                  style="display: inline-block;">
+                                <button type="submit" class="btn btn-sm btn-danger" 
+                                        title="Удалить"
+                                        onclick="return confirm('Удалить назначение?')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="pagination" th:if="${totalPages > 1}">
+                <a th:if="${currentPage > 0}" 
+                   th:href="@{/appointmentList(page=${currentPage - 1}, userId=${param.userId}, servicesId=${param.servicesId}, statusOrderId=${param.statusOrderId}, startDate=${param.startDate}, endDate=${param.endDate})}" 
+                   class="btn">
+                    <i class="fas fa-chevron-left"></i> Назад
+                </a>
+                <span class="page-info" th:text="'Страница ' + (${currentPage} + 1) + ' из ' + ${totalPages}"></span>
+                <a th:if="${currentPage < totalPages - 1}" 
+                   th:href="@{/appointmentList(page=${currentPage + 1}, userId=${param.userId}, servicesId=${param.servicesId}, statusOrderId=${param.statusOrderId}, startDate=${param.startDate}, endDate=${param.endDate})}" 
+                   class="btn">
+                    Вперед <i class="fas fa-chevron-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
